@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Navidad! - Un Regalo para Ti</title>
+    
+    <!-- Tailwind CSS para utilidades rápidas y diseño responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Tipografías elegantes y románticas para la carta -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           ESTILOS GENERALES Y AMBIENTE NAVIDEÑO ROMÁNTICO
+           ========================================================================== */
+        :root {
+            --bg-pine-dark: #0a2219;
+            --bg-pine-light: #173f2f;
+            --env-cream: #f5ebd6;
+            --env-cream-dark: #e6d5b3;
+            --env-gold: #c9a227;
+            --env-gold-light: #f3e5ab;
+            --wax-red: #8b131e;
+            --wax-red-dark: #5e0a12;
+            --wax-red-light: #b81d2a;
+            --paper-color: #fffdf8;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 30%, #1d4a38 0%, #0f291e 55%, #07140f 100%);
+            font-family: 'Lora', serif;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #f5ebd6;
+            position: relative;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* Resplandor cálido central de fondo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85vw;
+            height: 85vh;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, rgba(0, 0, 0, 0) 65%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .font-script { font-family: 'Great Vibes', cursive; }
+        .font-serif-title { font-family: 'Playfair Display', serif; }
+
+        /* Lienzos para nieve y confeti */
+        #snow-canvas, #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #snow-canvas { z-index: 1; }
+        #confetti-canvas { z-index: 50; }
+
+        /* ==========================================================================
+           TRANSICIONES DE PANTALLAS Y TARJETAS DE PREGUNTA
+           ========================================================================== */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px) scale(0.97);
+            transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            width: 100%;
+            max-width: 480px;
+            padding: 1rem;
+            z-index: 10;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .screen.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .question-card {
+            background: rgba(12, 34, 25, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(201, 162, 39, 0.45);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            border-radius: 1.25rem;
+            padding: 1.75rem 1.5rem;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Animación de vibración / error juguetón */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-8px) rotate(-1deg); }
+            30% { transform: translateX(8px) rotate(1deg); }
+            45% { transform: translateX(-6px) rotate(-0.5deg); }
+            60% { transform: translateX(6px) rotate(0.5deg); }
+            75% { transform: translateX(-3px); }
+            90% { transform: translateX(3px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        /* Animación de rebote del sobre al tocarlo */
+        @keyframes envelopeTap {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(0.95) rotate(-2deg); }
+            55% { transform: scale(1.04) rotate(1.5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .tap-bounce {
+            animation: envelopeTap 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Partículas flotantes (corazones y estrellitas) al tocar 10 veces */
+        .floating-sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            font-size: 1.5rem;
+            animation: floatUpAndFade 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            filter: drop-shadow(0 2px 6px rgba(201, 162, 39, 0.6));
+        }
+
+        @keyframes floatUpAndFade {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.35) rotate(var(--rot));
+            }
+        }
+
+        /* ==========================================================================
+           INDICADOR DE PROGRESO DISCRETO
+           ========================================================================== */
+        .progress-dots {
+            position: fixed;
+            top: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            z-index: 30;
+            background: rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(8px);
+            padding: 0.45rem 0.9rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(201, 162, 39, 0.3);
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(245, 235, 214, 0.25);
+            transition: all 0.4s ease;
+        }
+
+        .progress-dot.completed {
+            background: var(--env-gold);
+            box-shadow: 0 0 8px rgba(201, 162, 39, 0.6);
+        }
+
+        .progress-dot.current {
+            width: 22px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #e6c675, #c9a227);
+            box-shadow: 0 0 10px rgba(230, 198, 117, 0.8);
+        }
+
+        /* ==========================================================================
+           ESTILOS DEL SOBRE 3D (MINI Y GRANDE)
+           ========================================================================== */
+        .envelope-wrapper {
+            position: relative;
+            width: min(90vw, 420px);
+            max-width: 100%;
+            aspect-ratio: 1.48 / 1;
+            margin: 0 auto;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            perspective: 1500px;
+            filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.55));
+            transition: transform 0.6s ease;
+            touch-action: manipulation;
+        }
+
+        .envelope-mini {
+            width: 165px;
+            max-width: 100%;
+            margin: 0 auto 1rem auto;
+            pointer-events: none;
+            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+        }
+
+        /* Pantallas dedicadas para el sobre y la carta abierta (sin recortes) */
+        #screen-4 {
+            max-width: 560px;
+            min-height: 100vh;
+            padding: 5.5rem 1.25rem 3rem 1.25rem;
+            justify-content: center;
+        }
+
+        #screen-5 {
+            max-width: 580px;
+            min-height: 100vh;
+            padding: 5.25rem 1.25rem 3rem 1.25rem;
+            justify-content: flex-start;
+        }
+
+        /* Contenedor de la revelación en Pantalla 5 */
+        .reveal-stage {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        /* Sobre abierto enmarcado en la parte superior */
+        .envelope-open-preview {
+            width: min(65vw, 240px);
+            pointer-events: none;
+            margin-top: 1.25rem;
+        }
+
+        /* Tarjeta de carta dedicada y totalmente legible en Pantalla 5 */
+        .letter-reveal-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--paper-color);
+            border-radius: 12px;
+            padding: 1.75rem 1.5rem;
+            box-sizing: border-box;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+            border: 1px solid #e6d5b3;
+            outline: 1px solid rgba(201, 162, 39, 0.4);
+            outline-offset: -9px;
+            color: #2c241b;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.15rem;
+            animation: cardRevealUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes cardRevealUp {
+            0% {
+                opacity: 0;
+                transform: translateY(28px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        /* Desplazamiento en Pantalla 5 para centrar la carta abierta */
+        @media (max-width: 480px) {
+            #screen-4 {
+                padding: 5rem 1rem 2.5rem 1rem;
+            }
+            #screen-5 {
+                padding: 4.75rem 1rem 2.5rem 1rem;
+            }
+            .letter-reveal-card {
+                padding: 1.4rem 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Lienzos de nieve y confeti -->
+    <canvas id="snow-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Indicador de progreso discreto -->
+    <nav class="progress-dots" aria-label="Progreso">
+        <span class="progress-dot current" id="dot-1"></span>
+        <span class="progress-dot" id="dot-2"></span>
+        <span class="progress-dot" id="dot-3"></span>
+        <span class="progress-dot" id="dot-4"></span>
+        <span class="progress-dot" id="dot-5"></span>
+    </nav>
+
+    <!-- ======================================================================
+         PANTALLA 1: BIENVENIDA Y PREGUNTA DEL NOMBRE
+         ====================================================================== -->
+    <section id="screen-1" class="screen active visible">
+        <div class="question-card" id="card-q1">
+            <!-- Mini sobre decorativo -->
+            <div class="envelope-wrapper envelope-mini" aria-hidden="true">
+                <div class="envelope-back"></div>
+                <div class="envelope-front">
+                    <div class="flap-left"></div>
+                    <div class="flap-right"></div>
+                    <div class="flap-bottom"></div>
+                </div>
+                <div class="flap-top">
+                    <div class="flap-top-shape"></div>
+                    <div class="flap-top-gold"></div>
+                    <div class="wax-seal wax-seal-mini">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <span class="text-[11px] uppercase tracking-[0.25em] text-[#e6c675]/85">✦ Pregunta 1 de 3 ✦</span>
+            <h1 class="font-script text-4xl text-[#fdf6e3] mt-1 mb-2 drop-shadow">¡Feliz Navidad, mi amor!</h1>
+            <p class="text-xs sm:text-sm text-[#e6d5b3] mb-5">Antes de abrir tu sobre secreto, demuestra que realmente me conoces...</p>
+
+            <form id="form-q1" class="space-y-3">
+                <label for="answer-1" class="block font-serif-title text-base sm:text-lg text-[#f3e5ab]">
+                    ¿Cómo se llama tu amorcito?
+                </label>
+                <input type="text" id="answer-1" autocomplete="off"
+                       placeholder="Escribe mi nombre..."
+                       class="w-full px-4 py-3 rounded-xl bg-black/35 border border-[#c9a227]/45 text-center text-white placeholder-[#e6d5b3]/45 focus:outline-none focus:border-[#f3e5ab] focus:ring-1 focus:ring-[#f3e5ab] transition">
+                <p id="error-1" class="text-xs text-[#ff9aa2] min-h-[1.25rem] font-medium"></p>
+                <button type="submit"
+                        class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8b131e] to-[#b01b28] hover:from-[#9e1622] hover:to-[#c4202f] border border-[#c9a227]/50 text-[#fdf6e3] font-serif-title tracking-wide shadow-lg transition transform active:scale-[0.98] cursor-pointer">
+                    Continuar ✨
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 2: PREGUNTA DEL CUMPLEAÑOS
+         ====================================================================== -->
+    <section id="screen-2" class="screen">
+        <div class="question-card" id="card-q2">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-[#8b131e]/80 border border-[#c9a227]/60 flex items-center justify-center shadow-lg">
+                <span class="text-2xl">🎂</span>
+            </div>
+
+            <span class="text-[11px] uppercase tracking-[0.25em] text-[#e6c675]/85">✦ Pregunta 2 de 3 ✦</span>
+            <h2 class="font-script text-3xl sm:text-4xl text-[#fdf6e3] mt-1 mb-2">¡Muy bien! Vamos a la siguiente</h2>
+            <p class="text-xs sm:text-sm text-[#e6d5b3] mb-5">A ver si te acuerdas de esta fecha tan importante...</p>
+
+            <form id="form-q2" class="space-y-3">
+                <label for="answer-2" class="block font-serif-title text-base sm:text-lg text-[#f3e5ab]">
+                    ¿Cuándo es mi cumpleaños?
+                </label>
+                <input type="text" id="answer-2" autocomplete="off"
+                       placeholder="Ej: 15 de mayo"
+                       class="w-full px-4 py-3 rounded-xl bg-black/35 border border-[#c9a227]/45 text-center text-white placeholder-[#e6d5b3]/45 focus:outline-none focus:border-[#f3e5ab] focus:ring-1 focus:ring-[#f3e5ab] transition">
+                <p id="error-2" class="text-xs text-[#ff9aa2] min-h-[1.25rem] font-medium"></p>
+                <button type="submit"
+                        class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8b131e] to-[#b01b28] hover:from-[#9e1622] hover:to-[#c4202f] border border-[#c9a227]/50 text-[#fdf6e3] font-serif-title tracking-wide shadow-lg transition transform active:scale-[0.98] cursor-pointer">
+                    Verificar respuesta ✨
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 3: PREGUNTA DEL CANTANTE FAVORITO
+         ====================================================================== -->
+    <section id="screen-3" class="screen">
+        <div class="question-card" id="card-q3">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-[#8b131e]/80 border border-[#c9a227]/60 flex items-center justify-center shadow-lg">
+                <span class="text-2xl">🎵</span>
+            </div>
+
+            <span class="text-[11px] uppercase tracking-[0.25em] text-[#e6c675]/85">✦ Pregunta 3 de 3 ✦</span>
+            <h2 class="font-script text-3xl sm:text-4xl text-[#fdf6e3] mt-1 mb-2">¡Última pregunta!</h2>
+            <p class="text-xs sm:text-sm text-[#e6d5b3] mb-5">Si aciertas esta, podrás intentar abrir tu regalo...</p>
+
+            <form id="form-q3" class="space-y-3">
+                <label for="answer-3" class="block font-serif-title text-base sm:text-lg text-[#f3e5ab]">
+                    ¿Quién es mi cantante favorito?
+                </label>
+                <input type="text" id="answer-3" autocomplete="off"
+                       placeholder="Escribe el nombre..."
+                       class="w-full px-4 py-3 rounded-xl bg-black/35 border border-[#c9a227]/45 text-center text-white placeholder-[#e6d5b3]/45 focus:outline-none focus:border-[#f3e5ab] focus:ring-1 focus:ring-[#f3e5ab] transition">
+                <p id="error-3" class="text-xs text-[#ff9aa2] min-h-[1.25rem] font-medium"></p>
+                <button type="submit"
+                        class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8b131e] to-[#b01b28] hover:from-[#9e1622] hover:to-[#c4202f] border border-[#c9a227]/50 text-[#fdf6e3] font-serif-title tracking-wide shadow-lg transition transform active:scale-[0.98] cursor-pointer">
+                    Desbloquear sobre 🎁
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 4: TOCAR 50 VECES PARA ABRIR EL SOBRE
+         ====================================================================== -->
+    <section id="screen-4" class="screen">
+        <div class="text-center mb-5">
+            <h2 class="font-script text-4xl sm:text-5xl text-[#f3e5ab] drop-shadow-md">¡Casi lo logras!</h2>
+            <p class="text-sm text-[#f5ebd6]/90 mt-1">Toca el sobre <strong class="text-[#e6c675]">50 veces</strong> para romper el sello y abrirlo</p>
+            <p id="tap-encouragement" class="text-xs text-[#e6c675] mt-1.5 min-h-[1.25rem] font-medium transition-all duration-300">¡Empieza a tocar el sobre! ✨</p>
+        </div>
+
+        <!-- Sobre que se sacude y recibe los 50 toques -->
+        <div class="envelope-wrapper" id="tap-envelope" role="button" aria-label="Tocar sobre 50 veces para abrir">
+            <div class="envelope-back"></div>
+            <div class="envelope-front">
+                <div class="flap-left"></div>
+                <div class="flap-right"></div>
+                <div class="flap-bottom"></div>
+            </div>
+            <div class="flap-top">
+                <div class="flap-top-shape"></div>
+                <div class="flap-top-gold"></div>
+                <div class="wax-seal" id="tap-wax-seal">
+                    <!-- Copo de nieve -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="2" x2="12" y2="22"></line>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                        <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+                    </svg>
+                    <!-- Grieta sutil que aparece conforme se acerca a 50 -->
+                    <svg id="seal-crack-svg" class="seal-crack" viewBox="0 0 60 60" fill="none" stroke="#ffdf73" stroke-width="1.8">
+                        <path d="M28 5 L32 22 L24 34 L34 45 L30 56" />
+                        <path d="M32 22 L42 28" />
+                        <path d="M24 34 L14 38" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contador visual 0/50 -->
+        <div class="mt-8 w-full max-w-xs text-center">
+            <div class="flex justify-between text-xs text-[#e6c675] font-serif-title mb-1.5 px-1">
+                <span>Progreso del sello</span>
+                <span id="tap-counter-text">0 / 50</span>
+            </div>
+            <div class="w-full h-2.5 bg-black/40 rounded-full overflow-hidden border border-[#c9a227]/40">
+                <div id="tap-progress-bar" class="h-full w-0 bg-gradient-to-r from-[#8b131e] via-[#c9a227] to-[#f3e5ab] transition-all duration-150 rounded-full"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 5: EL SOBRE SE ABRE - CARTA Y REGALO
+         ====================================================================== -->
+    <section id="screen-5" class="screen">
+        <div class="reveal-stage">
+            <!-- Sobre abierto enmarcado en la parte superior -->
+            <div class="envelope-wrapper envelope-open-preview" id="final-envelope" aria-hidden="true">
+                <div class="envelope-back"></div>
+                <div class="envelope-front">
+                    <div class="flap-left"></div>
+                    <div class="flap-right"></div>
+                    <div class="flap-bottom"></div>
+                </div>
+                <div class="flap-top">
+                    <div class="flap-top-shape"></div>
+                    <div class="flap-top-gold"></div>
+                    <div class="wax-seal wax-seal-mini">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARTA NAVIDEÑA DEDICADA (100% visible y sin recortes) -->
+            <article class="letter-reveal-card" id="letter-content">
+                <div>
+                    <div class="border-b border-[#c9a227]/35 pb-2.5 mb-3">
+                        <div class="flex items-center justify-center gap-2 text-[#c9a227] mb-1">
+                            <span class="h-[1px] w-8 bg-[#c9a227]/50"></span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+                            </svg>
+                            <span class="h-[1px] w-8 bg-[#c9a227]/50"></span>
+                        </div>
+                        <h1 class="font-script text-4xl sm:text-5xl text-[#8b131e] leading-tight">
+                            ¡Feliz Navidad!
+                        </h1>
+                        <p class="font-serif-title text-sm sm:text-base font-semibold text-[#5e4b32] mt-1">
+                            Para: <span id="card-to">Mi Amor</span>
+                        </p>
+                    </div>
+
+                    <p id="card-message" class="text-sm sm:text-[15px] leading-relaxed text-[#3a3026] italic px-1">
+                        Gracias por hacer mi vida más bonita cada día. Esta Navidad solo quiero recordarte lo mucho que te amo y lo afortunado que soy de tenerte a mi lado. ¡Que vengan muchos años más juntos!
+                    </p>
+
+                    <div class="voucher-box mt-4">
+                        <span class="block text-[11px] uppercase tracking-[0.22em] text-[#8b131e] font-semibold mb-1">
+                            ✦ Vale por tu regalo ✦
+                        </span>
+                        <p id="card-gift" class="font-serif-title text-base sm:text-lg font-bold text-[#1d4a38]">
+                            Una cena romántica juntos + una sorpresa especial
+                        </p>
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <p class="text-[11px] uppercase tracking-widest text-[#7a6850]">Con todo mi amor,</p>
+                    <p id="card-from" class="font-script text-3xl sm:text-4xl text-[#8b131e] leading-none mt-1">
+                        Tu amorcito
+                    </p>
+                </div>
+            </article>
+
+            <!-- Botón para volver al inicio -->
+            <button id="restart-btn"
+                    class="mt-2 px-6 py-2.5 rounded-full bg-[#173f2f]/90 hover:bg-[#1f523e] border border-[#c9a227]/60 text-[#f5ebd6] text-xs sm:text-sm tracking-wide shadow-xl transition-all cursor-pointer flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#e6c675]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Volver al inicio
+            </button>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         LÓGICA INTERACTIVA
+         ====================================================================== -->
+    <script>
+        /* ======================================================================
+           CONFIGURACIÓN PRINCIPAL (Edita estos valores antes de enviar)
+           ====================================================================== */
+        const CONFIG = {
+            correctName: "Víctor Didier Rivera Sánchez",
+            correctBirthday: "28 de septiembre",
+            correctSinger: "Hades 66",
+            to: "Mi princesita",
+            message: "Gracias por hacer mi vida más bonita cada día con tus bailecitos y tu sonrisa toda hermosa. Esta Navidad solo quiero recordarte lo mucho que te amo mi princesita. Espero poder compartir mucho mas tiempo contigo te lo vuelvo a repetir por que nunca me cansare de decirlo, te amo mucho mi princesita",
+            gift: "Un perfumito para que huelas rico como tu amorcito",
+            from: "Tu amorcito"
+        };
+
+        // Actualizar textos de la carta en pantalla
+        function renderCardContent() {
+            document.getElementById('card-to').textContent = CONFIG.to;
+            document.getElementById('card-message').textContent = CONFIG.message;
+            document.getElementById('card-gift').textContent = CONFIG.gift;
+            document.getElementById('card-from').textContent = CONFIG.from;
+        }
+        renderCardContent();
+
+        // Normalización flexible (ignora mayúsculas, espacios extras y acentos)
+        function normalizeText(text) {
+            return (text || '')
+                .toString()
+                .trim()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ');
+        }
+
+        // Navegación entre pantallas con transiciones suaves
+        let currentScreen = 1;
+        function goToScreen(num) {
+            const oldScreen = document.getElementById(`screen-${currentScreen}`);
+            const newScreen = document.getElementById(`screen-${num}`);
+
+            // Actualizar puntos de progreso
+            for (let i = 1; i <= 5; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                dot.classList.remove('current', 'completed');
+                if (i < num) dot.classList.add('completed');
+                else if (i === num) dot.classList.add('current');
+            }
+
+            oldScreen.classList.remove('visible');
+            setTimeout(() => {
+                oldScreen.classList.remove('active');
+                newScreen.classList.add('active');
+                requestAnimationFrame(() => {
+                    newScreen.classList.add('visible');
+                });
+
+                // Si llega a la pantalla 5, abre el sobre automáticamente
+                if (num === 5) {
+                    setTimeout(() => {
+                        document.getElementById('final-envelope').classList.add('open');
+                        setTimeout(launchConfetti, 400);
+                    }, 350);
+                }
+            }, 350);
+
+            currentScreen = num;
+        }
+
+        // Mensajes juguetones al equivocarse
+        const wrongMessages = [
+            "¡Uy! Casi... pero no 😅 ¡Inténtalo de nuevo, amor!",
+            "¿En serio? 🤔 Te doy otra oportunidad para que no me rompas el corazón.",
+            "¡Frío, frío! ❄️ Piensa bien y vuelve a escribirlo."
+        ];
+
+        function triggerShakeError(cardId, errorId) {
+            const card = document.getElementById(cardId);
+            const errorEl = document.getElementById(errorId);
+            errorEl.textContent = wrongMessages[Math.floor(Math.random() * wrongMessages.length)];
+            card.classList.remove('animate-shake');
+            void card.offsetWidth; // Reiniciar animación
+            card.classList.add('animate-shake');
+        }
+
+        /* ----------------------------------------------------------------------
+           VALIDACIÓN DE PREGUNTAS (PANTALLAS 1, 2 Y 3)
+           ---------------------------------------------------------------------- */
+        document.getElementById('form-q1').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = normalizeText(document.getElementById('answer-1').value);
+            if (val === normalizeText(CONFIG.correctName)) {
+                document.getElementById('error-1').textContent = '';
+                goToScreen(2);
+            } else {
+                triggerShakeError('card-q1', 'error-1');
+            }
+        });
+
+        document.getElementById('form-q2').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = normalizeText(document.getElementById('answer-2').value);
+            if (val === normalizeText(CONFIG.correctBirthday)) {
+                document.getElementById('error-2').textContent = '';
+                goToScreen(3);
+            } else {
+                triggerShakeError('card-q2', 'error-2');
+            }
+        });
+
+        document.getElementById('form-q3').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = normalizeText(document.getElementById('answer-3').value);
+            if (val === normalizeText(CONFIG.correctSinger)) {
+                document.getElementById('error-3').textContent = '';
+                goToScreen(4);
+            } else {
+                triggerShakeError('card-q3', 'error-3');
+            }
+        });
+
+        /* ----------------------------------------------------------------------
+           PANTALLA 4: TOCAR 50 VECES PARA ABRIR EL SOBRE
+           ---------------------------------------------------------------------- */
+        let tapCount = 0;
+        const maxTaps = 50;
+        const tapEnvelope = document.getElementById('tap-envelope');
+        const tapCounterText = document.getElementById('tap-counter-text');
+        const tapProgressBar = document.getElementById('tap-progress-bar');
+        const tapWaxSeal = document.getElementById('tap-wax-seal');
+        const sealCrackSvg = document.getElementById('seal-crack-svg');
+        const tapEncouragement = document.getElementById('tap-encouragement');
+
+        const sparkles = ['❤️', '✨', '💖', '⭐', '🎄', '💛'];
+
+        function spawnSparkle(x, y) {
+            for (let i = 0; i < 4; i++) {
+                const el = document.createElement('span');
+                el.className = 'floating-sparkle';
+                el.textContent = sparkles[Math.floor(Math.random() * sparkles.length)];
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                el.style.setProperty('--tx', `${(Math.random() - 0.5) * 140}px`);
+                el.style.setProperty('--ty', `${-60 - Math.random() * 90}px`);
+                el.style.setProperty('--rot', `${(Math.random() - 0.5) * 90}deg`);
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 950);
+            }
+        }
+
+        function handleEnvelopeTap(e) {
+            if (currentScreen !== 4 || tapCount >= maxTaps) return;
+
+            tapCount++;
+            const progress = tapCount / maxTaps;
+            tapCounterText.textContent = `${tapCount} / ${maxTaps}`;
+            tapProgressBar.style.width = `${progress * 100}%`;
+
+            // Grietas progresivas por etapas (10, 20, 30, 40, 50) y brillo creciente
+            if (tapCount >= 40) {
+                sealCrackSvg.style.opacity = '1';
+                tapEncouragement.textContent = '¡Un último empujón! Ya casi se abre... 🔥';
+            } else if (tapCount >= 30) {
+                sealCrackSvg.style.opacity = '0.75';
+                tapEncouragement.textContent = '¡Ya huele a regalo! 🎁✨';
+            } else if (tapCount >= 20) {
+                sealCrackSvg.style.opacity = '0.5';
+                tapEncouragement.textContent = '¡Ya casi llegas a la mitad! 💪💛';
+            } else if (tapCount >= 10) {
+                sealCrackSvg.style.opacity = '0.28';
+                tapEncouragement.textContent = '¡Sigue así! El sello se está rompiendo... ❤️';
+            }
+
+            tapWaxSeal.style.boxShadow = `0 0 ${10 + progress * 35}px rgba(243, 229, 171, ${0.25 + progress * 0.65}), inset 0 2px 4px rgba(255,255,255,0.3)`;
+
+            // Rebote del sobre
+            tapEnvelope.classList.remove('tap-bounce');
+            void tapEnvelope.offsetWidth;
+            tapEnvelope.classList.add('tap-bounce');
+
+            // Coordenadas donde tocó el usuario
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            spawnSparkle(clientX, clientY);
+
+            if (tapCount >= maxTaps) {
+                tapEncouragement.textContent = '¡Lo lograste! Abriendo tu regalo... 🎉';
+                setTimeout(() => goToScreen(5), 350);
+            }
+        }
+
+        tapEnvelope.addEventListener('click', handleEnvelopeTap);
+
+        /* ----------------------------------------------------------------------
+           PANTALLA 5: REINICIAR EXPERIENCIA
+           ---------------------------------------------------------------------- */
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            // Reiniciar campos y contadores
+            document.getElementById('answer-1').value = '';
+            document.getElementById('answer-2').value = '';
+            document.getElementById('answer-3').value = '';
+            document.getElementById('error-1').textContent = '';
+            document.getElementById('error-2').textContent = '';
+            document.getElementById('error-3').textContent = '';
+            tapCount = 0;
+            tapCounterText.textContent = '0 / 50';
+            tapProgressBar.style.width = '0%';
+            sealCrackSvg.style.opacity = '0';
+            tapWaxSeal.style.boxShadow = '';
+            tapEncouragement.textContent = '¡Empieza a tocar el sobre! ✨';
+            document.getElementById('final-envelope').classList.remove('open');
+            goToScreen(1);
+        });
+
+        /* ----------------------------------------------------------------------
+           ANIMACIÓN DE NIEVE SUAVE (CANVAS)
+           ---------------------------------------------------------------------- */
+        const snowCanvas = document.getElementById('snow-canvas');
+        const snowCtx = snowCanvas.getContext('2d');
+        let snowflakes = [];
+
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function resizeCanvases() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function createSnowflakes() {
+            const count = Math.min(85, Math.floor(window.innerWidth / 15));
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * snowCanvas.width,
+                    y: Math.random() * snowCanvas.height,
+                    radius: Math.random() * 2.5 + 0.8,
+                    speedY: Math.random() * 0.75 + 0.3,
+                    speedX: Math.random() * 0.45 - 0.225,
+                    opacity: Math.random() * 0.55 + 0.2
+                });
+            }
+        }
+
+        function drawSnow() {
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            snowflakes.forEach(f => {
+                snowCtx.beginPath();
+                snowCtx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(255, 250, 240, ${f.opacity})`;
+                snowCtx.fill();
+
+                f.y += f.speedY;
+                f.x += f.speedX + Math.sin(f.y * 0.01) * 0.18;
+
+                if (f.y > snowCanvas.height + 5) {
+                    f.y = -5;
+                    f.x = Math.random() * snowCanvas.width;
+                }
+                if (f.x > snowCanvas.width + 5) f.x = -5;
+                if (f.x < -5) f.x = snowCanvas.width + 5;
+            });
+            requestAnimationFrame(drawSnow);
+        }
+
+        /* ----------------------------------------------------------------------
+           ANIMACIÓN DE CONFETI DORADO Y ROJO (CANVAS)
+           ---------------------------------------------------------------------- */
+        const confettiColors = ['#d4af37', '#f3e5ab', '#c9a227', '#8b131e', '#b81d2a', '#ffccd5', '#ffffff'];
+
+        function launchConfetti() {
+            const originX = window.innerWidth / 2;
+            const originY = window.innerHeight * 0.45;
+
+            for (let i = 0; i < 110; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 8.5 + 3.2;
+                confettiParticles.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * velocity * 0.85,
+                    vy: Math.sin(angle) * velocity - 4.8,
+                    size: Math.random() * 6.5 + 3,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 11,
+                    opacity: 1,
+                    gravity: 0.15
+                });
+            }
+
+            if (!confettiAnimId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles = confettiParticles.filter(p => p.opacity > 0.02);
+
+            confettiParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.vx *= 0.985;
+                p.rotation += p.rotationSpeed;
+                p.opacity -= 0.0075;
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate((p.rotation * Math.PI) / 180);
+                confettiCtx.globalAlpha = Math.max(0, p.opacity);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                confettiCtx.restore();
+            });
+
+            if (confettiParticles.length > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimId = null;
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        // Inicialización
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            createSnowflakes();
+        });
+
+        window.onload = () => {
+            resizeCanvases();
+            createSnowflakes();
+            drawSnow();
+        };
+    </script>
+</body>
+</html>
